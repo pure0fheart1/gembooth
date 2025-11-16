@@ -78,6 +78,18 @@ export default function App({ isDemo = false, photoLimit = null }) {
     }
   }, [isDemo, actions])
 
+  // Cleanup media stream on unmount to prevent camera staying active
+  useEffect(() => {
+    return () => {
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => {
+          track.stop()
+        })
+        streamRef.current = null
+      }
+    }
+  }, [])
+
   const startVideo = async (newFacingMode = facingMode) => {
     try {
       setDidInitVideo(true)

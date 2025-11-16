@@ -4,5 +4,10 @@
 */
 import {createRoot} from 'react-dom/client'
 import AppWithAuth from './src/components/AppWithAuth.jsx'
+import ErrorBoundary from './src/components/ErrorBoundary.jsx'
 
-createRoot(document.getElementById('root')).render(<AppWithAuth />)
+createRoot(document.getElementById('root')).render(
+  <ErrorBoundary>
+    <AppWithAuth />
+  </ErrorBoundary>
+)

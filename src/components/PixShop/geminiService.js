@@ -3,9 +3,14 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-// Using the same API key as ImageGeneration.jsx
-const API_KEY = 'AIzaSyBjosltDAxf1XQXoxO7ogY6BXO3UmD191A';
+// Use environment variable for API key (same as ImageGeneration.jsx)
+const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
 const API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent';
+
+// Validate API key is configured
+if (!API_KEY) {
+  console.error('VITE_GEMINI_API_KEY environment variable is not set');
+}
 
 // Helper function to convert a File object to base64 data
 const fileToBase64 = async (file) => {
@@ -38,7 +43,9 @@ const handleApiResponse = (response, context) => {
   if (response.promptFeedback?.blockReason) {
     const { blockReason, blockReasonMessage } = response.promptFeedback;
     const errorMessage = `Request was blocked. Reason: ${blockReason}. ${blockReasonMessage || ''}`;
-    console.error(errorMessage, { response });
+    if (import.meta.env.DEV) {
+      console.error(errorMessage, { response });
+    }
     throw new Error(errorMessage);
   }
 
@@ -47,7 +54,9 @@ const handleApiResponse = (response, context) => {
 
   if (imagePartFromResponse?.inlineData) {
     const { mimeType, data } = imagePartFromResponse.inlineData;
-    console.log(`Received image data (${mimeType}) for ${context}`);
+    if (import.meta.env.DEV) {
+      console.log(`Received image data (${mimeType}) for ${context}`);
+    }
     return `data:${mimeType};base64,${data}`;
   }
 
@@ -55,7 +64,9 @@ const handleApiResponse = (response, context) => {
   const finishReason = response.candidates?.[0]?.finishReason;
   if (finishReason && finishReason !== 'STOP') {
     const errorMessage = `Image generation for ${context} stopped unexpectedly. Reason: ${finishReason}. This often relates to safety settings.`;
-    console.error(errorMessage, { response });
+    if (import.meta.env.DEV) {
+      console.error(errorMessage, { response });
+    }
     throw new Error(errorMessage);
   }
 
@@ -65,7 +76,9 @@ const handleApiResponse = (response, context) => {
       ? `The model responded with text: "${textResponse}"`
       : "This can happen due to safety filters or if the request is too complex. Please try rephrasing your prompt to be more direct.");
 
-  console.error(`Model response did not contain an image part for ${context}.`, { response });
+  if (import.meta.env.DEV) {
+    console.error(`Model response did not contain an image part for ${context}.`, { response });
+  }
   throw new Error(errorMessage);
 };
 
@@ -73,7 +86,9 @@ const handleApiResponse = (response, context) => {
  * Generates an edited image using generative AI based on a text prompt and a specific point.
  */
 export const generateEditedImage = async (originalImage, userPrompt, hotspot) => {
-  console.log('Starting generative edit at:', hotspot);
+  if (import.meta.env.DEV) {
+    console.log('Starting generative edit at:', hotspot);
+  }
 
   const imagePart = await fileToBase64(originalImage);
   const prompt = `You are an expert photo editor AI. Your task is to perform a natural, localized edit on the provided image based on the user's request.
@@ -90,7 +105,9 @@ Safety & Ethics Policy:
 
 Output: Return ONLY the final edited image. Do not return text.`;
 
-  console.log('Sending image and prompt to the model...');
+  if (import.meta.env.DEV) {
+    console.log('Sending image and prompt to the model...');
+  }
   const requestBody = {
     contents: [{
       parts: [
@@ -113,7 +130,9 @@ Output: Return ONLY the final edited image. Do not return text.`;
   }
 
   const data = await response.json();
-  console.log('Received response from model.', data);
+  if (import.meta.env.DEV) {
+    console.log('Received response from model.', data);
+  }
 
   return handleApiResponse(data, 'edit');
 };
@@ -122,7 +141,9 @@ Output: Return ONLY the final edited image. Do not return text.`;
  * Generates an image with a filter applied using generative AI.
  */
 export const generateFilteredImage = async (originalImage, filterPrompt) => {
-  console.log(`Starting filter generation: ${filterPrompt}`);
+  if (import.meta.env.DEV) {
+    console.log(`Starting filter generation: ${filterPrompt}`);
+  }
 
   const imagePart = await fileToBase64(originalImage);
   const prompt = `You are an expert photo editor AI. Your task is to apply a stylistic filter to the entire image based on the user's request. Do not change the composition or content, only apply the style.
@@ -134,7 +155,9 @@ Safety & Ethics Policy:
 
 Output: Return ONLY the final filtered image. Do not return text.`;
 
-  console.log('Sending image and filter prompt to the model...');
+  if (import.meta.env.DEV) {
+    console.log('Sending image and filter prompt to the model...');
+  }
   const requestBody = {
     contents: [{
       parts: [
@@ -157,7 +180,9 @@ Output: Return ONLY the final filtered image. Do not return text.`;
   }
 
   const data = await response.json();
-  console.log('Received response from model for filter.', data);
+  if (import.meta.env.DEV) {
+    console.log('Received response from model for filter.', data);
+  }
 
   return handleApiResponse(data, 'filter');
 };
@@ -166,7 +191,9 @@ Output: Return ONLY the final filtered image. Do not return text.`;
  * Generates an image with a global adjustment applied using generative AI.
  */
 export const generateAdjustedImage = async (originalImage, adjustmentPrompt) => {
-  console.log(`Starting global adjustment generation: ${adjustmentPrompt}`);
+  if (import.meta.env.DEV) {
+    console.log(`Starting global adjustment generation: ${adjustmentPrompt}`);
+  }
 
   const imagePart = await fileToBase64(originalImage);
   const prompt = `You are an expert photo editor AI. Your task is to perform a natural, global adjustment to the entire image based on the user's request.
@@ -182,7 +209,9 @@ Safety & Ethics Policy:
 
 Output: Return ONLY the final adjusted image. Do not return text.`;
 
-  console.log('Sending image and adjustment prompt to the model...');
+  if (import.meta.env.DEV) {
+    console.log('Sending image and adjustment prompt to the model...');
+  }
   const requestBody = {
     contents: [{
       parts: [
@@ -205,7 +234,9 @@ Output: Return ONLY the final adjusted image. Do not return text.`;
   }
 
   const data = await response.json();
-  console.log('Received response from model for adjustment.', data);
+  if (import.meta.env.DEV) {
+    console.log('Received response from model for adjustment.', data);
+  }
 
   return handleApiResponse(data, 'adjustment');
 };
